@@ -10,9 +10,16 @@ interface Tema {
     nome: string;
 }
 
-interface Departamento {
+interface Autor {
     id: number;
-    sigla: string;
+    nome: string;
+    email: string;
+    departamento?: {
+        sigla: string;
+    } | null;
+    curso?: {
+        sigla: string;
+    } | null;
 }
 
 interface Props {
@@ -20,7 +27,7 @@ interface Props {
     eventoId: string;
     eventoSigla: string;
     temas: Tema[];
-    departamentos: Departamento[];
+    autores: Autor[];
     exigirResumo: boolean;
     exigirPdf: boolean;
     submissaoAnonima: boolean;
@@ -31,30 +38,26 @@ export default function FormSubmissao({
     eventoId,
     eventoSigla,
     temas,
-    departamentos,
+    autores,
     exigirResumo,
     exigirPdf,
     submissaoAnonima
 }: Props) {
-    const [autores, setAutores] = useState([{ nome: '', email: '', departamento: departamentos[0]?.sigla || 'Geral' }]);
+    const [buscaAutor, setBuscaAutor] = useState('');
+    const [autoresSelecionados, setAutoresSelecionados] = useState<number[]>([]);
     const [temasSelecionados, setTemasSelecionados] = useState<number[]>([]);
-
-    const adicionarAutor = () => setAutores([...autores, { nome: '', email: '', departamento: departamentos[0]?.sigla || 'Geral' }]);
-    const removerAutor = (index: number) => {
-        if (autores.length > 1) setAutores(autores.filter((_, i) => i !== index));
-    };
-
-    const atualizarAutor = (index: number, campo: string, valor: string) => {
-        const novos = [...autores];
-        novos[index] = { ...novos[index], [campo]: valor };
-        setAutores(novos);
-    };
 
     const toggleTema = (id: number) => {
         setTemasSelecionados(prev =>
             prev.includes(id) ? prev.filter(t => t !== id) : [...prev, id]
         );
     };
+
+    const autoresFiltrados = autores.filter(
+        autor =>
+            autor.nome.toLowerCase().includes(buscaAutor.toLowerCase()) &&
+            !autoresSelecionados.includes(autor.id)
+    );
 
     return (
         <form action={submeterTrabalho} className="bg-white p-8 md:p-12 rounded-3xl shadow-xl border border-slate-200 space-y-8 animate-in fade-in duration-500">
@@ -68,8 +71,8 @@ export default function FormSubmissao({
 
             {/* Campos Ocultos */}
             <input type="hidden" name="eventoId" value={eventoId} />
-            <input type="hidden" name="autoresData" value={JSON.stringify(autores)} />
             <input type="hidden" name="temasData" value={JSON.stringify(temasSelecionados)} />
+            <input type="hidden" name="autoresData" value={JSON.stringify(autoresSelecionados)} />
 
             {/* Título e Resumo */}
             <div className="space-y-6">
@@ -102,7 +105,7 @@ export default function FormSubmissao({
             </div>
 
             {/* SEÇÃO DE AUTORES (Design Original) */}
-            <div className="space-y-4 pt-6 border-t border-slate-100">
+            {/*<div className="space-y-4 pt-6 border-t border-slate-100">
                 <div className="flex justify-between items-center">
                     <h3 className="text-lg font-black text-slate-800 uppercase italic tracking-tighter flex items-center gap-2">
                         <Users className="w-5 h-5 text-ufla-blue" /> Equipe de Autores
@@ -157,7 +160,258 @@ export default function FormSubmissao({
                         </div>
                     </div>
                 ))}
-            </div>
+            </div>*/}
+
+            <section className="space-y-5 pt-6 border-t border-slate-100">
+
+                <h3 className="text-lg font-black uppercase italic tracking-tight flex items-center gap-2">
+                    <Users className="w-5 h-5 text-ufla-blue" />
+                    Equipe de Autores
+                </h3>
+
+                {/* Autor Principal */}
+                <div className="bg-gradient-to-r from-ufla-blue to-blue-700 text-white p-5 rounded-3xl shadow-lg">
+                    <p className="text-[10px] uppercase tracking-[0.2em] font-black opacity-80">
+                        Autor Principal
+                    </p>
+
+                    <h4 className="text-xl font-black mt-1">
+                        Você
+                    </h4>
+
+                    <p className="text-sm opacity-90">
+                        Responsável pela submissão e acompanhamento do trabalho.
+                    </p>
+                </div>
+
+                {/* Busca */}
+                <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">
+                        Adicionar Coautores
+                    </label>
+
+                    <input
+                        type="text"
+                        value={buscaAutor}
+                        onChange={(e) => setBuscaAutor(e.target.value)}
+                        placeholder="Digite o nome do autor..."
+                        className="w-full p-4 border border-slate-300 rounded-2xl outline-none focus:ring-2 focus:ring-ufla-blue"
+                    />
+                </div>
+
+                {/* Resultados */}
+                {buscaAutor.length > 1 && autoresFiltrados.length > 0 && (
+                    <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm max-h-72 overflow-y-auto">
+
+                        {autoresFiltrados.slice(0, 10).map((autor) => (
+                            <button
+                                key={autor.id}
+                                type="button"
+                                onClick={() => {
+                                    setAutoresSelecionados([
+                                        ...autoresSelecionados,
+                                        autor.id,
+                                    ]);
+                                    setBuscaAutor('');
+                                }}
+                                className="w-full text-left px-5 py-4 hover:bg-blue-50 transition-all border-b border-slate-100 last:border-b-0"
+                            >
+                                <div className="text-sm flex flex-wrap gap-5">
+
+                                    <span className="font-black text-slate-800">
+                                        {autor.nome}
+                                    </span>
+
+                                    <span className="mx-2 text-slate-300">
+                                        
+                                    </span>
+
+                                    <span className="text-slate-500">
+                                        {autor.email}
+                                    </span>
+
+                                    <span className="mx-2 text-slate-300">
+                                        
+                                    </span>
+
+                                    <span className="font-black text-ufla-blue">
+                                        {autor.departamento?.sigla || autor.curso?.sigla}
+                                    </span>
+
+                                </div>
+                            </button>
+                        ))}
+
+                    </div>
+                )}
+
+                {/* Selecionados */}
+                {autoresSelecionados.length > 0 && (
+                    <div>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">
+                            Coautores Selecionados
+                        </p>
+
+                        <div className="flex flex-wrap gap-3">
+
+                            {autoresSelecionados.map((id) => {
+                                const autor = autores.find(a => a.id === id);
+
+                                if (!autor) return null;
+
+                                return (
+                                    <div
+                                        key={autor.id}
+                                        className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 flex items-center gap-4"
+                                    >
+                                        <div>
+                                            <p className="font-black text-sm text-slate-800">
+                                                {autor.nome} 
+                                            </p>
+
+                                            <p className="text-xs text-slate-500">
+                                                {autor.email} 
+                                            </p>
+
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-ufla-blue mt-1">
+                                                {autor.curso?.sigla || autor.departamento?.sigla}
+                                            </p>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setAutoresSelecionados(
+                                                    autoresSelecionados.filter(
+                                                        a => a !== autor.id
+                                                    )
+                                                )
+                                            }
+                                            className="text-red-500 hover:text-red-700 font-black text-lg"
+                                        >
+                                            ×
+                                        </button>
+                                    </div>
+                                );
+                            })}
+
+                        </div>
+                    </div>
+                )}
+
+            </section>
+
+            {/*autoresSelecionados.length > 0 && (
+                <div className="space-y-3">
+                    {autoresSelecionados.map((id) => {
+                        const autor = autores.find(a => a.id === id);
+
+                        if (!autor) return null;
+
+                        return (
+                            <div
+                                key={autor.id}
+                                className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border"
+                            >
+                                <div>
+                                    <p className="font-bold text-slate-800">
+                                        {autor.nome}
+                                    </p>
+
+                                    <p className="text-sm text-slate-500">
+                                        {autor.email}
+                                    </p>
+
+                                    <p className="text-xs text-ufla-blue font-bold">
+                                        {autor.departamento?.sigla || 'SEM DEPTO'}
+                                        {' • '}
+                                        {autor.curso?.sigla || 'SEM CURSO'}
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setAutoresSelecionados(
+                                            autoresSelecionados.filter(
+                                                a => a !== autor.id
+                                            )
+                                        )
+                                    }
+                                    className="text-red-500 font-bold"
+                                >
+                                    Remover
+                                </button>
+                            </div>
+                        );
+                    })}
+                </div>
+            )*/}
+
+            {/*<div className="space-y-4 pt-6 border-t border-slate-100">
+
+                <h3 className="text-lg font-black text-slate-800 uppercase italic tracking-tighter flex items-center gap-2">
+                    <Users className="w-5 h-5 text-ufla-blue" />
+                    Equipe de Autores
+                </h3>
+
+                <p className="text-sm text-slate-500">
+                    Selecione os autores cadastrados no sistema.
+                </p>
+
+                <div className="space-y-3">
+
+                    {autores.map((autor) => {
+
+                        const selecionado =
+                            autoresSelecionados.includes(autor.id);
+
+                        return (
+                            <button
+                                key={autor.id}
+                                type="button"
+                                onClick={() => {
+                                    setAutoresSelecionados(prev =>
+                                        prev.includes(autor.id)
+                                            ? prev.filter(id => id !== autor.id)
+                                            : [...prev, autor.id]
+                                    );
+                                }}
+                                className={`w-full p-4 rounded-2xl border text-left transition-all ${selecionado
+                                    ? 'border-ufla-blue bg-blue-50'
+                                    : 'border-slate-200 bg-white'
+                                    }`}
+                            >
+                                <div className="flex justify-between items-center">
+
+                                    <div>
+                                        <p className="font-black text-slate-800">
+                                            {autor.nome}
+                                        </p>
+
+                                        <p className="text-sm text-slate-500">
+                                            {autor.email}
+                                        </p>
+
+                                        <p className="text-xs text-slate-400 uppercase tracking-widest mt-1">
+                                            {autor.departamento?.sigla || '-'}
+                                            {' • '}
+                                            {autor.curso?.sigla || '-'}
+                                        </p>
+                                    </div>
+
+                                    {selecionado && (
+                                        <Check className="w-5 h-5 text-ufla-blue" />
+                                    )}
+
+                                </div>
+                            </button>
+                        );
+                    })}
+
+                </div>
+
+            </div>*/}
 
             {/* PDF UPLOAD (Recuperado) */}
             {exigirPdf && (

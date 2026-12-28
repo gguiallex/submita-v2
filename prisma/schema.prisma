@@ -7,6 +7,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Role {
+  ADMIN
+  REVISOR
+  AUTOR
+}
+
+enum StatusSubmissao {
+  SUBMETIDO
+  EM_AVALIACAO
+  ACEITO
+  REJEITADO
+}
+
 model Edicao {
   id      Int      @id @default(autoincrement())
   ano     Int      @unique
@@ -18,7 +31,7 @@ model Evento {
   titulo                  String
   sigla                   String
 
-  // --- NOVAS CONFIGURAÇÕES (Solicitadas pelo Professor) ---
+  // --- NOVAS CONFIGURAÇÕES ---
   dataInicio              DateTime?
   dataFim                 DateTime?
   maxRevisoresPorTrabalho Int       @default(2)
@@ -43,18 +56,29 @@ model Evento {
 
 model Usuario {
   id                 Int               @id @default(autoincrement())
+
   nome               String
   email              String            @unique
-  role               String            @default("AUTOR") // ADMIN_GERAL, REVISOR, AUTOR
+  senha              String?
+
+  ehAutor            Boolean           @default(true)
+  ehRevisor          Boolean           @default(false)
+  ehAdmin            Boolean           @default(false)
+
+  role               Role              @default(AUTOR)
   
   departamentoId     Int?
   departamento       Departamento?     @relation(fields: [departamentoId], references: [id])
 
+  cursoId            Int?
+  curso              Curso?            @relation(fields: [cursoId], references: [id])
+
   especialidades     Tema[]            @relation("UsuarioEspecialidades")
+
+  submissoesComoAutor Submissao[]      @relation("AutoresSubmissao")
+
   eventosGerenciados Evento[]
   revisoesVinculadas RevisorEvento[]
-  
-  // Trabalhos que este usuário foi designado para avaliar
   trabalhosParaAvaliar Atribuicao[]    
 }
 
@@ -70,14 +94,29 @@ model Tema {
 
 model UnidadeAcademica {
   id        Int       @id @default(autoincrement())
+
   sigla     String    @unique
   nome      String
 
   departamentos  Departamento[]
+  cursos         Curso[]
+}
+
+model Curso {
+  id       Int        @id @default(autoincrement())
+
+  sigla    String     @unique
+  nome     String
+
+  unidadeAcademicaId  Int
+  unidadeAcademica   UnidadeAcademica @relation(fields: [unidadeAcademicaId], references: [id])
+
+  usuarios           Usuario[]
 }
 
 model Departamento {
   id        Int       @id @default(autoincrement())
+
   sigla     String    @unique
   nome      String
 
@@ -85,7 +124,6 @@ model Departamento {
   UnidadeAcademica   UnidadeAcademica @relation(fields: [UnidadeAcademicaId], references: [id])
   
   usuarios  Usuario[]
-  autores   Autor[]
 }
 
 model RevisorEvento {
@@ -104,14 +142,14 @@ model Submissao {
   resumo        String?
   palavrasChave String
   arquivoUrl    String?
-  status        String   @default("SUBMETIDO") // SUBMETIDO, EM_REVISAO, AVALIADO
+  status        StatusSubmissao @default(SUBMETIDO)
   mediaFinal    Float    @default(0)
   createdAt     DateTime @default(now())
   
   eventoId      Int
   evento        Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
 
-  autores       Autor[]
+  autores       Usuario[]    @relation("AutoresSubmissao")
   temas         Tema[]       @relation("SubmissaoTemas")
   respostas     Resposta[]
   atribuicoes   Atribuicao[] // Quem está avaliando este trabalho
@@ -136,17 +174,6 @@ model Atribuicao {
   dataAtribuicao DateTime  @default(now())
 
   @@unique([submissaoId, revisorId]) // Garante que um revisor não receba o mesmo trabalho duas vezes
-}
-
-model Autor {
-  id             Int          @id @default(autoincrement())
-  nome           String
-  email          String
-  submissaoId    Int
-  submissao      Submissao    @relation(fields: [submissaoId], references: [id], onDelete: Cascade)
-  
-  departamentoId Int
-  departamento   Departamento @relation(fields: [departamentoId], references: [id])
 }
 
 model Pergunta {

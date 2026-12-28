@@ -2,7 +2,8 @@ import { PrismaClient } from '@prisma/client';
 
 // Função que cria um novo cliente do Prisma.
 const prismaClientSingleton = () => {
-    return new PrismaClient();
+    // A senha nunca é retornada nas consultas, a não ser quando pedida explicitamente.
+    return new PrismaClient({ omit: { usuario: { senha: true } } });
 }
 
 // Declara que o objeto 'global' do Node.js pode ter uma propriedade chamada 'prisma'.

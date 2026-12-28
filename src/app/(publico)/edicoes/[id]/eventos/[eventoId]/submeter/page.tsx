@@ -1,12 +1,19 @@
 import prisma from '@/lib/prisma';
-import FormSubmissao from './FormSubmissao'; // Ajuste o caminho se necessário
-import { notFound } from 'next/navigation';
+import FormSubmissao from './FormSubmissao';
+import { notFound, redirect } from 'next/navigation';
+import { getUsuarioLogado } from '@/lib/auth';
 
 export default async function SubmissaoPage({
     params
 }: {
     params: Promise<{ id: string, eventoId: string }>
 }) {
+    const usuario = await getUsuarioLogado();
+
+    if (!usuario) {
+        redirect('/login');
+    }
+
     // 1. Extrai os dois IDs do parâmetro da URL
     const { id, eventoId } = await params;
 
@@ -19,6 +26,19 @@ export default async function SubmissaoPage({
         orderBy: { sigla: 'asc' }
     });
 
+    const autores = await prisma.usuario.findMany({
+        where: {
+            ehAutor: true,
+        },
+        include: {
+            departamento: true,
+            curso: true,
+        },
+        orderBy: {
+            nome: 'asc',
+        },
+    });
+
     if (!evento) return notFound();
 
     return (
@@ -29,7 +49,7 @@ export default async function SubmissaoPage({
                     eventoId={eventoId}
                     eventoSigla={evento.sigla}
                     temas={evento.temas}
-                    departamentos={departamentos}
+                    autores={autores}
                     exigirResumo={evento.exigirResumo}
                     exigirPdf={evento.exigirPdf}
                     submissaoAnonima={evento.submissaoAnonima}

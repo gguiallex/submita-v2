@@ -46,3 +46,134 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #anais-documento,
+  #anais-documento * {
+    visibility: visible;
+  }
+
+  #anais-documento {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .anais-trabalho {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #anais-documento,
+  #anais-documento * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #aceitos-documento,
+  #aceitos-documento * {
+    visibility: visible;
+  }
+
+  #aceitos-documento {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  #aceitos-documento,
+  #aceitos-documento * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #avaliacoes-documento,
+  #avaliacoes-documento * {
+    visibility: visible;
+  }
+
+  #avaliacoes-documento {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  #avaliacoes-documento,
+  #avaliacoes-documento * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

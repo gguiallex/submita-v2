@@ -1,63 +1,215 @@
 import prisma from '@/lib/prisma';
+import { getUsuarioLogado } from '@/lib/auth';
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 
-export default async function PainelEventoPublico({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  
-  const evento = await prisma.evento.findUnique({
-    where: { id: Number(id) },
-    include: { edicao: true }
-  });
+export default async function EventoPage({
+    params
+}: {
+    params: Promise<{
+        id: string;
+        eventoId: string;
+    }>
+}) {
+    const { id, eventoId } = await params;
 
-  if (!evento) notFound();
+    const usuario = await getUsuarioLogado();
 
-  return (
-    <div className="min-h-screen bg-slate-50 font-sans">
-      {/* Banner Superior do Evento */}
-      <header className="bg-ufla-blue text-white py-16 px-6">
-        <div className="max-w-4xl mx-auto">
-          <span className="bg-ufla-green px-3 py-1 rounded-full text-xs font-bold uppercase">Inscrições Abertas</span>
-          <h1 className="text-5xl font-black mt-4 tracking-tighter uppercase">{evento.sigla}</h1>
-          <p className="text-xl text-blue-100 mt-2 font-medium">{evento.titulo}</p>
-          <p className="text-blue-300 mt-1">{evento.edicao.ano}</p>
-        </div>
-      </header>
+    const evento = await prisma.evento.findUnique({
+        where: {
+            id: Number(eventoId)
+        },
+        include: {
+            edicao: true,
+            temas: true,
+            _count: {
+                select: {
+                    submissoes: true
+                }
+            }
+        }
+    });
 
-      <main className="max-w-4xl mx-auto -mt-10 px-6 pb-20">
-        <div className="bg-white rounded-3xl shadow-2xl p-8 md:p-12 border border-slate-200">
-          <div className="grid md:grid-cols-2 gap-12">
-            <div>
-              <h2 className="text-xl font-bold text-slate-800 mb-4">Sobre o Evento</h2>
-              <p className="text-slate-600 leading-relaxed">
-                Bem-vindo ao portal de submissão do {evento.sigla}. 
-                Certifique-se de que seu trabalho está formatado conforme as normas da UFLA antes de realizar o upload.
-              </p>
-              
-              <div className="mt-8 space-y-4">
-                <div className="flex items-center gap-4 text-slate-700">
-                  <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center">📅</div>
-                  <div>
-                    <p className="text-xs font-bold uppercase text-slate-400">Data Limite</p>
-                    <p className="font-semibold">30 de Março, 2026</p>
-                  </div>
+    if (!evento) {
+        notFound();
+    }
+
+    return (
+        <div className="min-h-screen bg-slate-50 py-16 px-6">
+            <div className="max-w-5xl mx-auto">
+
+                {/* Navegação */}
+                <Link
+                    href={`/edicoes/${id}`}
+                    className="text-ufla-blue font-black text-[10px] uppercase tracking-widest hover:underline"
+                >
+                    ← Voltar para Eventos
+                </Link>
+
+                {/* Header */}
+                <header className="mt-6 mb-10">
+
+                    <span className="bg-ufla-green text-green-700 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest">
+                        Inscrições Abertas
+                    </span>
+
+                    <h1 className="text-5xl font-black text-slate-900 tracking-tighter uppercase italic mt-6">
+                        {evento.sigla}
+                    </h1>
+
+                    <p className="text-xl text-slate-600 font-medium mt-2">
+                        {evento.titulo}
+                    </p>
+
+                    <p className="text-slate-400 font-bold mt-2">
+                        Edição {evento.edicao.ano}
+                    </p>
+                </header>
+
+                {/* Card Principal */}
+                <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10">
+
+                    {/* Informações */}
+                    <section>
+                        <h2 className="text-2xl font-black text-slate-900 mb-8">
+                            Informações do Evento
+                        </h2>
+
+                        <div className="grid md:grid-cols-2 gap-5 mb-8">
+
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                    Trabalhos Submetidos
+                                </p>
+
+                                <p className="mt-2 text-lg font-bold text-slate-800">
+                                    {evento._count.submissoes}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                    Resumo Obrigatório
+                                </p>
+
+                                <p className="mt-2 text-lg font-bold text-slate-800">
+                                    {evento.exigirResumo ? 'Sim' : 'Não'}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                    PDF Obrigatório
+                                </p>
+
+                                <p className="mt-2 text-lg font-bold text-slate-800">
+                                    {evento.exigirPdf ? 'Sim' : 'Não'}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                    Submissão Anônima
+                                </p>
+
+                                <p className="mt-2 text-lg font-bold text-slate-800">
+                                    {evento.submissaoAnonima ? 'Sim' : 'Não'}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                    Máximo de Revisores
+                                </p>
+
+                                <p className="mt-2 text-lg font-bold text-slate-800">
+                                    {evento.maxRevisoresPorTrabalho}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                                    Máximo de Trabalhos por Revisor
+                                </p>
+
+                                <p className="mt-2 text-lg font-bold text-slate-800">
+                                    {evento.maxTrabalhosPorRevisor}
+                                </p>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    {/* Temas */}
+                    <section className="mt-12 pt-10 border-t border-slate-200 mb-8">
+
+                        <h2 className="text-2xl font-black text-slate-900 mb-6">
+                            Temas do Evento
+                        </h2>
+
+                        <div className="flex flex-wrap gap-3">
+
+                            {evento.temas.map((tema) => (
+                                <span
+                                    key={tema.id}
+                                    className="bg-blue-50 text-ufla-blue px-4 py-2 rounded-full font-bold"
+                                >
+                                    {tema.nome}
+                                </span>
+                            ))}
+
+                            {evento.temas.length === 0 && (
+                                <p className="text-slate-400 italic">
+                                    Nenhum tema cadastrado.
+                                </p>
+                            )}
+
+                        </div>
+                    </section>
+
+                    {/* Área de ação */}
+                    <section className="mt-12 pt-10 border-t border-slate-200">
+
+                        <div className="bg-slate-50 rounded-[2rem] p-10 text-center border border-slate-200">
+
+                            <h3 className="text-2xl font-black text-slate-900 mb-3">
+                                Submissão de Trabalhos
+                            </h3>
+
+                            <p className="text-slate-500 max-w-xl mx-auto mb-8">
+                                Certifique-se de que seu trabalho está de acordo
+                                com as normas da UFLA antes de realizar a submissão.
+                            </p>
+                            {usuario ? (
+                                <Link
+                                    href={`/edicoes/${id}/eventos/${evento.id}/submeter`}
+                                    className="inline-flex items-center justify-center bg-ufla-blue text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-blue-900 transition-all shadow-lg shadow-blue-100"
+                                >
+                                   Submeter Trabalho
+                                </Link>
+                            ) : (
+                                <div className="space-y-4">
+
+                                    <p className="text-red-600 font-bold">
+                                        Você precisa estar logado para submeter um trabalho.
+                                    </p>
+
+                                    <Link
+                                        href="/login"
+                                        className="inline-flex items-center justify-center bg-ufla-gold text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-xs hover:opacity-90 transition-all"
+                                    >
+                                        Fazer Login
+                                    </Link>
+
+                                </div>
+                            )}
+
+                        </div>
+
+                    </section>
+
                 </div>
-              </div>
             </div>
-
-            {/* O BOTÃO QUE O HEITOR QUERIA NO DIA 19 */}
-            <div className="flex flex-col justify-center items-center bg-slate-50 rounded-2xl p-8 border-2 border-dashed border-slate-200">
-              <p className="text-slate-500 text-center text-sm mb-6">Pronto para enviar sua contribuição acadêmica?</p>
-              <a 
-                href={`/eventos/${evento.id}/submeter`}
-                className="w-full bg-ufla-green text-white text-center py-4 rounded-2xl font-black text-lg hover:bg-green-700 hover:scale-105 transition shadow-lg shadow-green-100"
-              >
-                🚀 SUBMETER TRABALHO
-              </a>
-              <p className="text-[10px] text-slate-400 mt-4 uppercase font-bold tracking-widest text-center">Formato PDF apenas</p>
-            </div>
-          </div>
         </div>
-      </main>
-    </div>
-  );
+    );
 }

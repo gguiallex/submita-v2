@@ -44,10 +44,10 @@ export default async function DetalheEdicaoPage({ params }: { params: Promise<{ 
                             </div>
 
                             <Link 
-                                href={`/edicoes/${id}/eventos/${evento.id}/submeter`}
+                                href={`/edicoes/${id}/eventos/${evento.id}`}
                                 className="mt-6 md:mt-0 bg-ufla-blue text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-blue-900 shadow-lg shadow-blue-100 transition-all active:scale-95 text-center"
                             >
-                                Submeter Trabalho
+                                Ver Evento
                             </Link>
                         </div>
                     ))}
